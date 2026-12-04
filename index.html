@@ -1,908 +1,545 @@
 <!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Nicolò Pristerà — Portfolio</title>
-
-  <!-- CSP: blocca script iniettati, limita iframe e connessioni -->
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self';
-                 img-src 'self' https: data:;
-                 media-src 'self' https:;
-                 frame-src https://www.youtube-nocookie.com https://player.vimeo.com;
-                 style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-                 font-src 'self' https://fonts.gstatic.com;
-                 script-src 'self' 'unsafe-inline';
-                 connect-src 'self' https://api.github.com;">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Syne:wght@800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
-
-  <style>
-    :root {
-      --bg:#090d14; --card-bg:rgba(17,24,39,.75); --border:rgba(255,255,255,.08);
-      --text:#f8fafc; --muted:#94a3b8;
-      --tech-cyan:#06b6d4; --tech-glow:rgba(6,182,212,.25);
-      --cine-amber:#f97316; --cine-glow:rgba(249,115,22,.25);
-      --danger:#ef4444;
-      --transition:all .3s cubic-bezier(.16,1,.3,1);
-    }
-    *{box-sizing:border-box;margin:0;padding:0}
-    html{scroll-behavior:smooth}
-    body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.5;overflow-x:hidden}
-    .hidden{display:none!important}
-    .container{max-width:1140px;margin:0 auto;padding:0 1.5rem}
-    img{max-width:100%;display:block}
-
-    /* ============ PORTAL SPLIT ============ */
-    #portal-view{display:flex;min-height:100vh;width:100vw;overflow:hidden}
-    .portal-side{position:relative;flex:1;display:flex;align-items:center;justify-content:center;
-                 padding:3rem;cursor:pointer;transition:var(--transition);
-                 background-size:cover;background-position:center;will-change:flex}
-    .portal-side::before{content:'';position:absolute;inset:0;background:rgba(9,13,20,.82);
-                         transition:background .4s ease;z-index:1}
-    .portal-side.tech{background-image:url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=70');border-right:1px solid var(--border)}
-    .portal-side.video{background-image:url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=70')}
-    .portal-side:hover{flex:1.25}
-    .portal-side.tech:hover::before{background:rgba(9,13,20,.65);box-shadow:inset 0 0 100px var(--tech-glow)}
-    .portal-side.video:hover::before{background:rgba(9,13,20,.65);box-shadow:inset 0 0 100px var(--cine-glow)}
-    .portal-card{position:relative;z-index:2;text-align:center;max-width:440px;padding:2.5rem;
-                 border-radius:24px;backdrop-filter:blur(12px);background:rgba(15,23,42,.5);
-                 border:1px solid var(--border);transition:var(--transition)}
-    .portal-side:hover .portal-card{transform:translateY(-6px);border-color:rgba(255,255,255,.2)}
-    .portal-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:1.5px;
-                  text-transform:uppercase;margin-bottom:.8rem}
-    .portal-side.tech .portal-badge{color:var(--tech-cyan)}
-    .portal-side.video .portal-badge{color:var(--cine-amber)}
-    .portal-title{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;margin-bottom:.6rem;color:#fff}
-    .portal-desc{color:var(--muted);font-size:.95rem;margin-bottom:1.8rem;line-height:1.6}
-    .portal-action-btn{display:inline-flex;align-items:center;gap:8px;padding:.75rem 1.8rem;
-                       border-radius:50px;font-weight:600;font-size:.85rem;letter-spacing:1px;text-transform:uppercase}
-    .portal-side.tech .portal-action-btn{background:var(--tech-cyan);color:#090d14}
-    .portal-side.video .portal-action-btn{background:var(--cine-amber);color:#090d14}
-
-    /* ============ HEADER ============ */
-    .app-header{position:sticky;top:0;z-index:500;backdrop-filter:blur(16px);
-                background:rgba(9,13,20,.85);border-bottom:1px solid var(--border);padding:.8rem 0}
-    .nav-flex{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
-    .nav-brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--text);
-               text-decoration:none;cursor:pointer}
-    .nav-brand span{color:var(--tech-cyan)}
-    .nav-toggle-group{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--border);
-                      border-radius:999px;padding:3px}
-    .nav-tab-btn{background:transparent;border:none;color:var(--muted);padding:.4rem 1.2rem;
-                 border-radius:999px;font-weight:600;font-size:.82rem;cursor:pointer;transition:var(--transition)}
-    .nav-tab-btn.active-tech{background:var(--tech-cyan);color:#090d14;font-weight:700}
-    .nav-tab-btn.active-video{background:var(--cine-amber);color:#090d14;font-weight:700}
-    .btn-hub-link{font-size:.85rem;font-weight:600;color:var(--muted);text-decoration:none;transition:color .2s}
-    .btn-hub-link:hover{color:var(--text)}
-
-    /* ============ BANNER SEZIONE ============ */
-    .section-banner{padding:3.5rem 0 2rem;text-align:center}
-    .banner-title{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;
-                  letter-spacing:1px;text-transform:uppercase;margin-bottom:.4rem}
-    .banner-sub{font-size:.9rem;color:var(--muted)}
-
-    /* ============ GRIGLIA CARD ============ */
-    .projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));
-                   gap:1.8rem;margin:2rem 0 5rem}
-    .card{position:relative;background:var(--card-bg);border:1px solid var(--border);
-          border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
-          transition:var(--transition);backdrop-filter:blur(8px)}
-    .card:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.2)}
-    .theme-tech .card:hover{box-shadow:0 16px 30px -10px rgba(0,0,0,.6),0 0 20px var(--tech-glow)}
-    .theme-video .card:hover{box-shadow:0 16px 30px -10px rgba(0,0,0,.6),0 0 20px var(--cine-glow)}
-    .card-media{position:relative;width:100%;padding-top:56.25%;background:#000;overflow:hidden}
-    .card-media iframe,.card-media img{position:absolute;inset:0;width:100%;height:100%;
-                                       object-fit:cover;border:none}
-    .card-body{padding:1.4rem;display:flex;flex-direction:column;flex-grow:1}
-    .card-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:.8rem}
-    .badge-tag{font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:6px;
-               background:rgba(255,255,255,.05);color:var(--muted)}
-    .theme-tech .badge-tag{color:var(--tech-cyan)}
-    .theme-video .badge-tag{color:var(--cine-amber)}
-    .card-title{font-size:1.2rem;font-weight:600;margin-bottom:.5rem;line-height:1.35}
-    .card-desc{font-size:.88rem;color:var(--muted);line-height:1.55;margin-bottom:1.5rem;flex-grow:1}
-    .card-actions{display:flex;gap:.5rem;flex-wrap:wrap}
-    .btn-card-action{display:inline-flex;align-items:center;justify-content:center;gap:6px;
-                     padding:.65rem 1.2rem;border-radius:8px;font-weight:600;font-size:.85rem;
-                     border:none;cursor:pointer;text-decoration:none;transition:opacity .2s}
-    .theme-tech .btn-card-action.primary{background:var(--tech-cyan);color:#090d14}
-    .theme-video .btn-card-action.primary{background:var(--cine-amber);color:#090d14}
-    .btn-card-action.secondary{background:rgba(255,255,255,.08);color:var(--text)}
-    .btn-card-action:hover{opacity:.85}
-
-    /* ============ VISTA DETTAGLIO ============ */
-    .detail-wrap{padding:2rem 0 5rem;max-width:820px;margin:0 auto}
-    .detail-back{background:none;border:none;color:var(--muted);font-size:.9rem;
-                 cursor:pointer;margin-bottom:1.5rem;display:inline-flex;align-items:center;gap:6px}
-    .detail-back:hover{color:var(--text)}
-    .detail-title{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;
-                  line-height:1.1;margin-bottom:.5rem}
-    .detail-sub{color:var(--muted);font-size:1.05rem;margin-bottom:1.5rem;line-height:1.6}
-    .detail-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem}
-    .detail-media{width:100%;border-radius:16px;overflow:hidden;margin-bottom:2rem;border:1px solid var(--border)}
-    .detail-media.ratio{padding-top:56.25%;position:relative}
-    .detail-media.ratio iframe,.detail-media.ratio img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .detail-section{margin-bottom:2.5rem}
-    .detail-section h3{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;
-                       color:var(--tech-cyan);margin-bottom:.8rem;text-transform:uppercase;letter-spacing:1px}
-    .theme-video .detail-section h3{color:var(--cine-amber)}
-    .detail-section p{color:var(--muted);line-height:1.75;margin-bottom:1rem;white-space:pre-wrap}
-
-    /* ============ TEMA ARTICOLO (chiaro, PDF pag.7) ============ */
-    #article-view{background:#fff;color:#0f172a;min-height:100vh;padding-bottom:4rem}
-    #article-view .app-header{background:rgba(255,255,255,.92);border-bottom:1px solid #e2e8f0}
-    #article-view .nav-brand{color:#0f172a}
-    #article-view .nav-brand span{color:var(--tech-cyan)}
-    #article-view .btn-hub-link{color:#64748b}
-    .article-wrap{max-width:900px;margin:0 auto;padding:2rem 1.5rem 0}
-    .article-back{background:none;border:none;color:#64748b;font-size:.9rem;
-                  cursor:pointer;margin-bottom:1.5rem}
-    .article-title{font-family:'Syne',sans-serif;font-size:2.2rem;font-weight:800;
-                   color:#0f172a;margin-bottom:.6rem;line-height:1.15}
-    .article-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:2rem}
-    .article-tags .badge-tag{background:#f1f5f9;color:#475569}
-    .article-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-                    gap:2rem;align-items:start}
-    .article-img{border-radius:16px;overflow:hidden;border:1px solid #e2e8f0}
-    .article-body{color:#334155;line-height:1.75;white-space:pre-wrap}
-    @media(max-width:850px){.article-layout{grid-template-columns:1fr}}
-
-    /* ============ ADMIN BAR ============ */
-    .admin-bar{display:none;background:#1e1b4b;color:#c7d2fe;padding:.5rem 1.5rem;
-               font-size:.8rem;justify-content:space-between;align-items:center;
-               position:sticky;top:0;z-index:1000}
-    .admin-bar.active{display:flex}
-    .btn-admin{background:var(--cine-amber);color:#fff;border:none;padding:4px 12px;
-               border-radius:6px;cursor:pointer;font-weight:600;font-size:.75rem}
-    .btn-logout{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;
-                padding:4px 8px;border-radius:6px;cursor:pointer;font-size:.75rem}
-    .btn-delete-proj{display:none;position:absolute;top:10px;right:10px;background:var(--danger);
-                     color:#fff;border:none;border-radius:6px;padding:4px 8px;font-size:.75rem;
-                     font-weight:700;cursor:pointer;z-index:10}
-    body.is-admin .btn-delete-proj{display:block}
-
-    /* ============ DIGITAL TWIN ============ */
-    .twin-wrapper{background:#0d121d;border-radius:24px;border:1px solid var(--border);
-                  overflow:hidden;display:grid;grid-template-columns:1.3fr .9fr;margin:2rem 0 4rem}
-    .twin-render{background:radial-gradient(circle at center,#172033 0%,#0d121d 100%);
-                 display:flex;align-items:center;justify-content:center;min-height:440px}
-    .twin-controls{background:#111726;padding:2rem;border-left:1px solid var(--border);
-                   display:flex;flex-direction:column;justify-content:space-between;gap:1rem}
-    .slider-group{margin-bottom:1.2rem}
-    .slider-header{display:flex;justify-content:space-between;font-size:.75rem;font-weight:600;
-                   text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-    .slider-header .val{color:var(--tech-cyan);font-family:'JetBrains Mono',monospace}
-    .arm-slider{width:100%;height:6px;background:#1e293b;border-radius:6px;outline:none;
-                -webkit-appearance:none;cursor:pointer}
-    .arm-slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
-                                      background:var(--tech-cyan);border-radius:50%;cursor:pointer}
-    .serial-log{background:#06090e;border:1px solid var(--border);border-radius:10px;
-                padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#4ade80;
-                word-break:break-all}
-
-    /* ============ MODAL ============ */
-    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);
-                   display:none;align-items:center;justify-content:center;z-index:2000;padding:1rem}
-    .modal-overlay.show{display:flex}
-    .modal-box{background:#111726;border:1px solid var(--border);border-radius:16px;padding:2rem;
-               width:100%;max-width:560px;display:flex;flex-direction:column;gap:1rem;
-               max-height:90vh;overflow-y:auto}
-    .m-input,.m-select,.m-text{width:100%;background:#090d14;border:1px solid var(--border);
-                               color:var(--text);padding:.7rem;border-radius:8px;
-                               font-family:inherit;font-size:.9rem}
-    .m-text{min-height:90px;resize:vertical}
-
-    @media(max-width:850px){
-      #portal-view{flex-direction:column}
-      .twin-wrapper{grid-template-columns:1fr}
-      .twin-controls{border-left:none;border-top:1px solid var(--border)}
-      .banner-title{font-size:1.9rem}
-      .detail-title{font-size:1.9rem}
-      .article-title{font-size:1.6rem}
-    }
-    @media(prefers-reduced-motion:reduce){
-      *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
-    }
-  </style>
-</head>
-<body>
-
-  <!-- ADMIN BAR -->
-  <aside class="admin-bar" id="adminBar">
-    <span>🔒 <strong>Gestione Portfolio Autore</strong></span>
-    <div style="display:flex;gap:8px">
-      <button class="btn-admin" id="openAddModalBtn">+ Nuovo Elemento</button>
-      <button class="btn-logout" id="logoutBtn">Esci</button>
-    </div>
-  </aside>
-
-  <!-- PORTAL -->
-  <main id="portal-view">
-    <div class="portal-side tech" onclick="enterSection('tech')">
-      <div class="portal-card">
-        <span class="portal-badge">Area Ingegneria</span>
-        <h1 class="portal-title">TECH &amp; CODE</h1>
-        <p class="portal-desc">Firmware C/C++, Automazione, Microcontrollori, Architetture Hardware e CAD 3D.</p>
-        <span class="portal-action-btn">Esplora Progetti Tech →</span>
-      </div>
-    </div>
-    <div class="portal-side video" onclick="enterSection('video')">
-      <div class="portal-card">
-        <span class="portal-badge">Area Audiovisiva</span>
-        <h1 class="portal-title">CINEMA &amp; VIDEO</h1>
-        <p class="portal-desc">Regia cinematografica, Riprese con mirrorless, Color Grading e Sound Design.</p>
-        <span class="portal-action-btn">Esplora Progetti Video →</span>
-      </div>
-    </div>
-  </main>
-
-  <!-- GRID VIEW -->
-  <div id="content-view" class="hidden">
-    <header class="app-header">
-      <div class="container nav-flex">
-        <span class="nav-brand" onclick="returnToPortal()">PRISTERÀ<span>.</span></span>
-        <div class="nav-toggle-group">
-          <button class="nav-tab-btn" id="tabTech" onclick="enterSection('tech')">Tech &amp; Embedded</button>
-          <button class="nav-tab-btn" id="tabVideo" onclick="enterSection('video')">Cinema &amp; Video</button>
-        </div>
-        <a href="https://nicolopristera2-boop.github.io/Blog/" class="btn-hub-link">Hub &amp; Logbook ↗</a>
-      </div>
-    </header>
-    <div class="container">
-      <section class="section-banner">
-        <h2 class="banner-title" id="bannerTitle">Progetti</h2>
-        <p class="banner-sub" id="bannerSub">Panoramica completa dei lavori svolti</p>
-      </section>
-      <div class="projects-grid" id="portfolioContainer"></div>
-    </div>
-  </div>
-
-  <!-- DETAIL VIEW (PDF pag. 5-6) -->
-  <div id="detail-view" class="hidden theme-tech">
-    <header class="app-header">
-      <div class="container nav-flex">
-        <span class="nav-brand" onclick="returnToPortal()">PRISTERÀ<span>.</span></span>
-        <button class="btn-hub-link" onclick="backToGrid()">← Torna ai Progetti</button>
-        <a href="https://nicolopristera2-boop.github.io/Blog/" class="btn-hub-link">Hub &amp; Logbook ↗</a>
-      </div>
-    </header>
-    <div class="container detail-wrap" id="detailContent"></div>
-  </div>
-
-  <!-- ARTICLE VIEW (PDF pag. 7, tema chiaro) -->
-  <div id="article-view" class="hidden">
-    <header class="app-header">
-      <div class="container nav-flex">
-        <span class="nav-brand" onclick="returnToPortal()">PRISTERÀ<span>.</span></span>
-        <button class="btn-hub-link" onclick="backToGrid()" style="background:none;border:none;cursor:pointer">← Torna alla Home</button>
-        <a href="https://nicolopristera2-boop.github.io/Blog/" class="btn-hub-link">Hub &amp; Logbook ↗</a>
-      </div>
-    </header>
-    <div class="article-wrap" id="articleContent"></div>
-  </div>
-
-  <!-- DIGITAL TWIN -->
-  <section id="arm-detail-view" class="hidden">
-    <div class="container" style="padding-top:2rem">
-      <button class="btn-hub-link" style="background:none;border:none;cursor:pointer"
-              onclick="exitArmDetail()">← Torna ai Progetti</button>
-      <div class="section-banner">
-        <h2 class="banner-title">Digital Twin Arm</h2>
-        <p class="banner-sub">Simulazione fisica e cinematica sincrona bidirezionale</p>
-      </div>
-      <div class="twin-wrapper">
-        <div class="twin-render">
-          <svg id="armSvg" width="360" height="360" viewBox="0 0 360 360">
-            <rect x="130" y="310" width="100" height="24" rx="6" fill="#06b6d4"/>
-            <g id="svgBase" transform="translate(180,310) rotate(-45)">
-              <rect x="-8" y="-110" width="16" height="110" rx="8" fill="#94a3b8"/>
-              <circle cx="0" cy="0" r="10" fill="#090d14" stroke="#06b6d4" stroke-width="3"/>
-              <g id="svgElbow" transform="translate(0,-110) rotate(45)">
-                <rect x="-6" y="-95" width="12" height="95" rx="6" fill="#06b6d4"/>
-                <circle cx="0" cy="0" r="8" fill="#090d14" stroke="#94a3b8" stroke-width="2"/>
-                <g id="svgWrist" transform="translate(0,-95) rotate(0)">
-                  <rect x="-5" y="-30" width="10" height="30" rx="4" fill="#cbd5e1"/>
-                  <rect x="-14" y="-34" width="28" height="6" rx="2" fill="#64748b"/>
-                  <rect id="svgPhalL" x="-14" y="-54" width="4" height="20" rx="2" fill="#94a3b8"/>
-                  <rect id="svgPhalR" x="10" y="-54" width="4" height="20" rx="2" fill="#94a3b8"/>
-                </g>
-              </g>
-            </g>
-          </svg>
-        </div>
-        <div class="twin-controls">
-          <div>
-            <div class="slider-group">
-              <div class="slider-header"><span>Rotazione Base</span><span class="val" id="lblBase">90°</span></div>
-              <input type="range" min="0" max="180" value="90" class="arm-slider" data-part="base">
-            </div>
-            <div class="slider-group">
-              <div class="slider-header"><span>Angolo Gomito</span><span class="val" id="lblElbow">45°</span></div>
-              <input type="range" min="0" max="180" value="45" class="arm-slider" data-part="elbow">
-            </div>
-            <div class="slider-group">
-              <div class="slider-header"><span>Pitch Polso</span><span class="val" id="lblWrist">0°</span></div>
-              <input type="range" min="-90" max="90" value="0" class="arm-slider" data-part="wrist">
-            </div>
-            <div class="slider-group">
-              <div class="slider-header"><span>Pinza Grip</span><span class="val" id="lblGrip">10°</span></div>
-              <input type="range" min="0" max="35" value="10" class="arm-slider" data-part="grip">
-            </div>
-          </div>
-          <div class="serial-log">
-            <div>&gt; Serial Baud: 115200</div>
-            <div id="cmdOutput">base.write(90); elbow.write(45);</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- MODAL -->
-  <div class="modal-overlay" id="projModal">
-    <div class="modal-box">
-      <h3 style="font-family:'Syne',sans-serif">Aggiungi Nuovo Progetto</h3>
-      <select id="mSec" class="m-select">
-        <option value="tech">Ambito: Tech &amp; Embedded</option>
-        <option value="video">Ambito: Cinema &amp; Video</option>
-      </select>
-      <input type="text" id="mTitle" class="m-input" placeholder="Titolo del Progetto" maxlength="120" required>
-      <input type="text" id="mSubtitle" class="m-input" placeholder="Sottotitolo breve" maxlength="200">
-      <input type="text" id="mTags" class="m-input" placeholder="Tag separati da virgola (es. C++, DaVinci)" maxlength="300">
-      <textarea id="mDesc" class="m-text" placeholder="Descrizione breve per la card…" maxlength="600"></textarea>
-      <textarea id="mDescriptionLong" class="m-text" placeholder="Descrizione Progetto estesa (pagina dettaglio)…"></textarea>
-      <textarea id="mTheory" class="m-text" placeholder="Nozioni di teoria e ricerca…"></textarea>
-      <select id="mType" class="m-select">
-        <option value="link">Link a Repository/Documento</option>
-        <option value="video">Video Embed (YouTube / Vimeo)</option>
-        <option value="detail">Dettaglio interno</option>
-        <option value="article">Articolo (tema chiaro)</option>
-      </select>
-      <input type="url" id="mUrl" class="m-input" placeholder="URL di destinazione">
-      <input type="url" id="mMediaUrl" class="m-input" placeholder="URL immagine/video di copertina (opzionale)">
-      <div style="display:flex;justify-content:flex-end;gap:8px">
-        <button class="btn-logout" id="mCancel">Annulla</button>
-        <button class="btn-admin" id="mSave">Salva Progetto</button>
-      </div>
-    </div>
-  </div>
-
-<script>
-'use strict';
-/* ============================================================
-   CONFIG
-   ============================================================ */
-const REPO_OWNER = "nicolopristera2-boop";
-const REPO_NAME  = "nicolopristera2-boop.github.io";
-const FILE_PATH  = "portfolio_items.json";
-const TOKEN_KEY  = "gh_portfolio_token";
-const TOKEN_TTL  = 8 * 3600_000;
-
-let activeSection = 'tech';
-let portfolioData = [];
-
-/* ============================================================
-   SICUREZZA — utility
-   ============================================================ */
-function escapeHtml(str) {
-  const d = document.createElement('div');
-  d.textContent = String(str ?? '');
-  return d.innerHTML;
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0EqQwJy8J05GjV+E7xjQUGdTpCGZNchEIhjxliQcYSk='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' https:; connect-src 'self' https://api.github.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Nicolò Pristerà — Portfolio</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Squada+One&family=Syne:wght@800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090d14;--card:#101623;--border:rgba(255,255,255,.09);--text:#f8fafc;--muted:#94a3b8;--accent:#06b6d4}
+.video{--accent:#ff750f}
+#portal{display:flex;min-height:100vh;min-height:100svh}
+.side{flex:1;display:flex;align-items:center;justify-content:center;padding:3rem 1.5rem;text-decoration:none;background-size:cover;background-position:center;transition:flex .35s}
+.side.tech{background-image:linear-gradient(rgba(9,13,20,.82),rgba(9,13,20,.82)),url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1200&q=70');border-right:1px solid var(--border)}
+.side.video{background-image:linear-gradient(rgba(9,13,20,.85),rgba(9,13,20,.85)),url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=70')}
+.side:hover{flex:1.2}
+.portal-card{display:block;text-align:center;max-width:380px;width:100%;padding:3rem 2.2rem;border-radius:24px;background:rgba(19,26,39,.85);border:1px solid var(--border)}
+.kicker{display:block;color:var(--accent);font-size:.72rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase}
+.portal-card strong{display:block;font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(2rem,3.6vw,2.7rem);line-height:1.4;text-transform:uppercase;margin:1.2rem 0}
+.portal-card .desc{display:block;color:var(--muted);line-height:1.6;margin-bottom:2rem}
+.cta{display:inline-block;padding:.85rem 1.8rem;border-radius:999px;background:var(--accent);color:#090d14;font-weight:700;font-size:.82rem;letter-spacing:1px;text-transform:uppercase}
+header{border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;background:rgba(9,13,20,.95)}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:1rem;min-height:56px;padding-block:.4rem}
+.tabs{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:999px;padding:2px}
+.tabs a{padding:.35rem 1.2rem;border-radius:999px;font-size:.82rem;font-weight:700;color:var(--muted);text-decoration:none;white-space:nowrap}
+.tabs a[aria-current]{background:var(--accent);color:#090d14}
+.hub{justify-self:end;font-size:.82rem;font-weight:600;color:var(--muted);text-decoration:none}
+.banner{text-align:center;padding-top:2rem}
+.banner h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.5rem,5vw,2.9rem);text-transform:uppercase;line-height:1.2}
+.banner p{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:.9rem;margin:3.5rem 0 5rem;align-items:stretch}
+.card{position:relative;display:flex;flex-direction:column;gap:.9rem;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:1.5rem;content-visibility:auto;contain-intrinsic-size:auto 240px}
+.card:hover{border-color:rgba(255,255,255,.22)}
+.tags{display:flex;flex-wrap:wrap;gap:.45rem}
+.card h2{font-size:1.25rem;line-height:1.35}
+.card p{color:var(--muted);font-size:.93rem;flex:1}
+.main-btn{display:block;text-align:center;padding:.7rem;border-radius:9px;background:var(--accent);color:#090d14;font-weight:700;font-size:.87rem;text-decoration:none}
+.more{text-align:center;font-size:.82rem;color:var(--muted)}
+#detail{padding-top:1.2rem;padding-bottom:5rem}
+.sub{text-align:center;color:var(--muted);font-size:1.05rem;max-width:720px;margin:.3rem auto 0}
+#detail>.tags{justify-content:center;margin-top:1.6rem}
+.theory{margin-top:4rem}
+#detail .main-btn{max-width:280px;margin:2.5rem auto 0}
+.twin{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#0d121d}
+.twin svg{display:block;width:100%;max-height:330px;background:radial-gradient(circle,#172033,#0d121d)}
+.controls{padding:1.2rem;display:grid;gap:.9rem}
+.controls label{display:grid;gap:.3rem;font-size:.72rem;font-weight:700;text-transform:uppercase;color:var(--muted)}
+.controls input{width:100%;accent-color:#06b6d4}
+.controls output{float:right;color:#06b6d4;font-family:monospace}
+.serial{font:.75rem/1.6 monospace;color:#4ade80;background:#06090e;border-radius:8px;padding:.8rem;overflow-wrap:anywhere}
+@media(max-width:850px){
+  #portal{flex-direction:column}
+  .nav{grid-template-columns:1fr auto}
+  .tabs{order:3;grid-column:1/-1;justify-self:center}
 }
 
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.5}
+img{max-width:100%;display:block}
+a{color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3,.brand{overflow-wrap:anywhere}
+.wrap{max-width:1140px;margin:0 auto;padding:0 1.5rem}
+.brand{font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;text-decoration:none;text-transform:uppercase}
+.brand span{color:var(--accent)}
+.search{display:block;width:100%;max-width:400px;margin:1.4rem auto 0;height:40px;padding:0 1.2rem;border:0;border-radius:999px;background:#d9d9d9;color:#0b0f17}
+.search::placeholder{color:#4b5563}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin-top:1.3rem}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:7px;background:rgba(255,255,255,.07);color:var(--accent)}
+button.tag[aria-pressed="true"]{background:var(--accent);color:#090d14}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 0}
+.back{display:inline-block;font-size:.85rem;font-weight:600;text-decoration:none;padding:.4rem 0}
+.page-title{font-family:'Squada One','Syne',sans-serif;font-weight:400;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.1;text-align:center}
+.split{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:4rem;align-items:start;margin-top:3rem}
+.split.solo{grid-template-columns:minmax(0,1fr);max-width:720px;margin-inline:auto}
+.prose{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem;line-height:1.75}
+.prose h2,.prose-title{font-family:'Squada One','Syne',sans-serif;font-weight:400;font-size:1.4rem;display:inline}
+.frame{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--border)}
+.frame>img,.frame>iframe,.frame>.play{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.play{display:flex;align-items:center;justify-content:center}
+.play img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.play span{position:relative;width:68px;height:48px;border-radius:12px;background:#e00;color:#fff;display:flex;align-items:center;justify-content:center}
+.admin-bar{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;background:#1e1b4b;color:#c7d2fe;padding:.5rem 1.5rem;font-size:.8rem}
+.btn{padding:.55rem 1rem;border-radius:8px;font-weight:600;font-size:.82rem;background:#f97316;color:#090d14}
+.btn.ghost{background:transparent;color:#e2e8f0;border:1px solid rgba(255,255,255,.2)}
+.del{position:absolute;top:10px;right:10px;z-index:3;background:#dc2626;color:#fff;border-radius:8px;padding:4px 9px;font-size:.75rem;font-weight:700}
+dialog{margin:auto;width:min(560px,calc(100% - 2rem));max-height:90vh;overflow:auto;background:#111726;color:#f8fafc;border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:1.6rem}
+dialog::backdrop{background:rgba(0,0,0,.85)}
+dialog form{display:flex;flex-direction:column;gap:.9rem}
+dialog input,dialog select,dialog textarea{width:100%;background:#090d14;border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:.7rem;font-size:1rem}
+dialog textarea{min-height:90px;resize:vertical}
+dialog p{font-size:.82rem;color:#94a3b8}
+.actions{display:flex;justify-content:flex-end;gap:.5rem}
+@media(max-width:850px){.split{grid-template-columns:minmax(0,1fr);gap:2rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+</style>
+</head>
+<body>
+<aside class="admin-bar" id="adminBar" hidden>
+  <span>🔒 <strong>Gestione Portfolio Autore</strong></span>
+  <span><button class="btn" id="newBtn">+ Nuovo Elemento</button> <button class="btn ghost" id="logoutBtn">Esci</button></span>
+</aside>
+
+<main id="portal">
+  <a class="side tech" href="#/tech"><span class="portal-card">
+    <span class="kicker">Area Ingegneria</span>
+    <strong>Tech<br>&amp;<br>Code</strong>
+    <span class="desc">Firmware C/C++, Automazione, Microcontrollori, Architetture Hardware e CAD 3D.</span>
+    <span class="cta">Esplora Progetti Tech →</span>
+  </span></a>
+  <a class="side video" href="#/video"><span class="portal-card">
+    <span class="kicker">Area Audiovisiva</span>
+    <strong>Cinema<br>&amp; Video</strong>
+    <span class="desc">Regia cinematografica, Riprese con mirrorless, Color Grading e Sound Design.</span>
+    <span class="cta">Esplora Progetti Video →</span>
+  </span></a>
+</main>
+
+<div id="list" hidden>
+  <header><nav class="wrap nav">
+    <a class="brand" href="#/">Pristerà<span>.</span></a>
+    <div class="tabs"><a id="tabTech" href="#/tech">Tech &amp; Embedded</a><a id="tabVideo" href="#/video">Cinema &amp; Video</a></div>
+    <a class="hub" href="https://nicolopristera2-boop.github.io/Blog/">Hub &amp; Logbook ↗</a>
+  </nav></header>
+  <main class="wrap">
+    <div class="banner"><h1 id="bannerTitle"></h1><p id="bannerSub"></p></div>
+    <input type="search" id="search" class="search" placeholder="Cerca" aria-label="Cerca tra i progetti" autocomplete="off">
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </main>
+</div>
+
+<main id="detail" class="wrap" hidden></main>
+
+<template id="twinTemplate">
+  <div class="twin">
+    <svg viewBox="0 0 360 360" role="img" aria-label="Braccio robotico simulato">
+      <rect x="130" y="310" width="100" height="24" rx="6" fill="#06b6d4"/>
+      <g data-svg="base">
+        <rect x="-8" y="-110" width="16" height="110" rx="8" fill="#94a3b8"/>
+        <circle r="10" fill="#090d14" stroke="#06b6d4" stroke-width="3"/>
+        <g data-svg="elbow">
+          <rect x="-6" y="-95" width="12" height="95" rx="6" fill="#06b6d4"/>
+          <circle r="8" fill="#090d14" stroke="#94a3b8" stroke-width="2"/>
+          <g data-svg="wrist">
+            <rect x="-5" y="-30" width="10" height="30" rx="4" fill="#cbd5e1"/>
+            <rect x="-14" y="-34" width="28" height="6" rx="2" fill="#64748b"/>
+            <rect data-svg="left" x="-14" y="-54" width="4" height="20" rx="2" fill="#94a3b8"/>
+            <rect data-svg="right" x="10" y="-54" width="4" height="20" rx="2" fill="#94a3b8"/>
+          </g>
+        </g>
+      </g>
+    </svg>
+    <div class="controls">
+      <label><span>Rotazione Base <output data-out="base"></output></span><input type="range" data-part="base" min="0" max="180" value="90"></label>
+      <label><span>Angolo Gomito <output data-out="elbow"></output></span><input type="range" data-part="elbow" min="0" max="180" value="45"></label>
+      <label><span>Pitch Polso <output data-out="wrist"></output></span><input type="range" data-part="wrist" min="-90" max="90" value="0"></label>
+      <label><span>Pinza Grip <output data-out="grip"></output></span><input type="range" data-part="grip" min="0" max="35" value="10"></label>
+      <div class="serial">&gt; Serial Baud: 115200<br><span data-serial></span></div>
+    </div>
+  </div>
+</template>
+
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="editorForm">
+    <h2 id="editorTitle">Aggiungi nuovo progetto</h2>
+    <select name="section" aria-label="Ambito"><option value="tech">Ambito: Tech &amp; Embedded</option><option value="video">Ambito: Cinema &amp; Video</option></select>
+    <input name="title" placeholder="Titolo del progetto" aria-label="Titolo" maxlength="120" required>
+    <input name="subtitle" placeholder="Sottotitolo breve" aria-label="Sottotitolo" maxlength="200">
+    <input name="tags" placeholder="Tag separati da virgola (es. C++, DaVinci)" aria-label="Tag" maxlength="300">
+    <textarea name="desc" placeholder="Descrizione breve per la card…" aria-label="Descrizione breve" maxlength="600"></textarea>
+    <textarea name="descriptionLong" placeholder="Descrizione progetto estesa…" aria-label="Descrizione estesa"></textarea>
+    <textarea name="theory" placeholder="Nozioni di teoria e ricerca…" aria-label="Teoria e ricerca"></textarea>
+    <select name="type" aria-label="Tipo">
+      <option value="link">Link a repository/documento</option><option value="video">Video (YouTube / Vimeo)</option>
+      <option value="detail">Dettaglio interno</option><option value="article">Articolo</option>
+    </select>
+    <input name="url" type="url" placeholder="URL repository o video" aria-label="URL di destinazione">
+    <input name="mediaUrl" type="url" placeholder="URL immagine (opzionale)" aria-label="URL immagine">
+    <div class="actions"><button type="button" class="btn ghost" data-close>Annulla</button><button class="btn">Salva progetto</button></div>
+  </form>
+</dialog>
+
+<dialog id="loginDialog" aria-labelledby="loginTitle">
+  <form id="loginForm">
+    <h2 id="loginTitle">Area autore</h2>
+    <input type="text" name="username" value="autore" autocomplete="username" hidden>
+    <input type="password" id="tokenInput" autocomplete="current-password" placeholder="GitHub token (github_pat_…)" aria-label="GitHub token" required>
+    <p>Il token resta solo in memoria: ricaricando la pagina dovrai reinserirlo. Puoi salvarlo nel gestore password.</p>
+    <div class="actions"><button type="button" class="btn ghost" data-close>Annulla</button><button class="btn">Entra</button></div>
+  </form>
+</dialog>
+
+<!-- Se modifichi lo script, aggiorna l'hash sha256 nella Content-Security-Policy in cima -->
+<script>
+'use strict';
+const OWNER = 'nicolopristera2-boop';
+const SESSION_MS = 60 * 60 * 1000;            // l'accesso autore scade dopo 1 ora
+
+const $ = id => document.getElementById(id);
+
+/* Costruisce elementi senza mai usare innerHTML: i dati restano testo, mai codice */
+function el(tag, props = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v;
+    else if (k === 'text') n.textContent = v;
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v === true ? '' : v);
+  }
+  n.append(...kids.filter(Boolean));
+  return n;
+}
+
+const str = v => (typeof v === 'string' ? v : '');
+const isSafeId = id => /^[\w-]{1,64}$/.test(id);
+
+/* Solo HTTPS (i vecchi link http vengono aggiornati); blocca javascript:, data:, ecc. */
 function safeUrl(raw) {
+  if (!str(raw).trim()) return '';
   try {
-    const u = new URL(raw, location.origin);
-    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+    const u = new URL(raw.trim(), location.href);
+    if (u.protocol === 'http:' && u.hostname !== location.hostname) u.protocol = 'https:';
+    return (u.protocol === 'https:' || u.origin === location.origin) ? u.href : '';
   } catch { return ''; }
 }
 
-function isSafeId(id) {
-  return typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id);
+/* Riconosce solo YouTube e Vimeo: nessun altro sito può finire in un iframe */
+function parseVideo(raw) {
+  const href = safeUrl(raw);
+  if (!href) return null;
+  const u = new URL(href);
+  const host = u.hostname.replace(/^(www|m)\./, '');
+  const parts = u.pathname.split('/').filter(Boolean);
+  let id = '';
+  if (host === 'youtu.be') id = parts[0];
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com')
+    id = u.searchParams.get('v') || (['embed', 'shorts', 'live'].includes(parts[0]) ? parts[1] : '');
+  else if (host === 'vimeo.com' || host === 'player.vimeo.com') {
+    const n = parts.find(p => /^\d+$/.test(p));
+    return n ? { src: `https://player.vimeo.com/video/${n}?autoplay=1`, thumb: '' } : null;
+  }
+  return /^[\w-]{11}$/.test(id || '')
+    ? { src: `https://www.youtube-nocookie.com/embed/${id}?autoplay=1`, thumb: `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }
+    : null;
 }
 
-function b64Encode(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = ''; const CH = 0x8000;
-  for (let i = 0; i < bytes.length; i += CH)
-    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+/* Il player (pesante) viene caricato solo quando si preme play */
+function videoFrame(video, title) {
+  const box = el('div', { class: 'frame' });
+  box.append(el('button', {
+    class: 'play', type: 'button', 'aria-label': 'Riproduci video: ' + title,
+    onclick: () => box.replaceChildren(el('iframe', {
+      src: video.src, title, allowfullscreen: true,
+      allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen',
+      sandbox: 'allow-scripts allow-same-origin allow-presentation allow-popups',
+      referrerpolicy: 'strict-origin-when-cross-origin'
+    }))
+  }, video.thumb && el('img', { src: video.thumb, alt: '', loading: 'lazy' }), el('span', { text: '▶' })));
+  return box;
+}
+
+const imageFrame = (src, alt) =>
+  el('div', { class: 'frame' }, el('img', { src, alt, loading: 'lazy', decoding: 'async' }));
+
+const normalize = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+/* ---------- GitHub API ---------- */
+let token = null, tokenTimer = 0;             // il token vive SOLO in memoria: mai salvato nel browser
+try {                                         // cancella i token lasciati dalle vecchie versioni
+  localStorage.removeItem('gh_blog_token');
+  sessionStorage.removeItem('gh_portfolio_token');
+} catch {}
+
+async function gh(path, options = {}) {
+  const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}${path}`, {
+    ...options, cache: 'no-store', referrerPolicy: 'no-referrer',
+    headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' }
+  });
+  if (!res.ok) {
+    const msg = { 401: 'Token non valido o scaduto', 403: 'Il token non ha i permessi necessari',
+                  404: 'Repository o file non trovato', 409: 'Il file è cambiato nel frattempo, riprova' };
+    const err = new Error(msg[res.status] || 'Errore GitHub ' + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+const decode64 = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+function encode64(text) {
+  let bin = '';
+  for (const b of new TextEncoder().encode(text)) bin += String.fromCharCode(b);
   return btoa(bin);
 }
-function b64Decode(b64) {
-  const bin = atob(b64);
-  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-}
 
-function getToken() {
-  const raw = sessionStorage.getItem(TOKEN_KEY);
-  if (!raw) return null;
+/* Legge il JSON aggiornato, applica la modifica e salva (un nuovo tentativo in caso di conflitto) */
+async function updateFile(change, message, retry = true) {
+  const file = await gh(`/contents/${FILE}?ref=main`);
+  const list = JSON.parse(decode64(file.content));
+  if (!Array.isArray(list)) throw new Error('Formato di ' + FILE + ' non valido');
+  const next = change(list);
   try {
-    const { token, exp } = JSON.parse(raw);
-    if (Date.now() > exp) { sessionStorage.removeItem(TOKEN_KEY); return null; }
-    return token;
-  } catch { return null; }
-}
-function setToken(token) {
-  sessionStorage.setItem(TOKEN_KEY, JSON.stringify({ token, exp: Date.now() + TOKEN_TTL }));
-}
-
-function extractEmbed(url) {
-  const safe = safeUrl(url);
-  if (!safe) return '';
-  try {
-    const u = new URL(safe);
-    if (u.hostname.endsWith('youtu.be')) {
-      const id = u.pathname.slice(1).split('/')[0];
-      if (/^[\w-]{11}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
-    }
-    if (u.hostname.endsWith('youtube.com')) {
-      const id = u.searchParams.get('v');
-      if (id && /^[\w-]{11}$/.test(id)) return `https://www.youtube-nocookie.com/embed/${id}`;
-    }
-    if (u.hostname === 'vimeo.com') {
-      const id = u.pathname.split('/').filter(Boolean)[0];
-      if (/^\d+$/.test(id)) return `https://player.vimeo.com/video/${id}`;
-    }
-  } catch {}
-  return safe;
-}
-
-/* ============================================================
-   NAVIGAZIONE
-   ============================================================ */
-function hideAll() {
-  ['portal-view','content-view','detail-view','article-view','arm-detail-view']
-    .forEach(id => document.getElementById(id)?.classList.add('hidden'));
-}
-
-function enterSection(sec) {
-  activeSection = sec;
-  hideAll();
-  document.getElementById('content-view').classList.remove('hidden');
-  const cv = document.getElementById('content-view');
-  const tabTech  = document.getElementById('tabTech');
-  const tabVideo = document.getElementById('tabVideo');
-  if (sec === 'tech') {
-    cv.className = 'theme-tech';
-    tabTech.className = 'nav-tab-btn active-tech';
-    tabVideo.className = 'nav-tab-btn';
-    document.getElementById('bannerTitle').innerText = 'Tech & Embedded';
-    document.getElementById('bannerSub').innerText = 'Firmware, Prototipazione, Microcontrollori e Dispositivi IoT';
-  } else {
-    cv.className = 'theme-video';
-    tabVideo.className = 'nav-tab-btn active-video';
-    tabTech.className = 'nav-tab-btn';
-    document.getElementById('bannerTitle').innerText = 'Cinema & Filmmaking';
-    document.getElementById('bannerSub').innerText = 'Regia, Direzione della Fotografia e Color Grading';
-  }
-  renderCards();
-  window.scrollTo(0, 0);
-}
-
-function returnToPortal() {
-  hideAll();
-  document.getElementById('portal-view').classList.remove('hidden');
-  window.scrollTo(0, 0);
-}
-
-function backToGrid() { enterSection(activeSection); }
-
-function openArmDetail() {
-  hideAll();
-  document.getElementById('arm-detail-view').classList.remove('hidden');
-  window.scrollTo(0, 0);
-}
-function exitArmDetail() { backToGrid(); }
-
-/* ============================================================
-   VISTA DETTAGLIO / ARTICOLO
-   ============================================================ */
-function openDetail(id) {
-  const item = portfolioData.find(i => i.id === id);
-  if (!item) return;
-
-  if (item.type === 'article') return openArticle(item);
-
-  hideAll();
-  const view = document.getElementById('detail-view');
-  view.classList.remove('hidden');
-  view.className = 'theme-' + (item.section === 'video' ? 'video' : 'tech');
-
-  const wrap = document.getElementById('detailContent');
-
-  let mediaHtml = '';
-  if (item.mediaUrl || item.url) {
-    const raw = item.mediaUrl || (item.type === 'video' ? item.url : '');
-    const embed = raw ? extractEmbed(raw) : '';
-    if (item.type === 'video' && embed) {
-      mediaHtml = `<div class="detail-media ratio">
-        <iframe src="${escapeHtml(embed)}" allowfullscreen loading="lazy"
-                referrerpolicy="strict-origin-when-cross-origin"></iframe>
-      </div>`;
-    } else if (raw) {
-      const imgUrl = safeUrl(raw);
-      if (imgUrl) mediaHtml = `<div class="detail-media">
-        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">
-      </div>`;
-    }
-  }
-
-  const tags = (item.tags || [])
-    .filter(t => typeof t === 'string')
-    .map(t => `<span class="badge-tag">${escapeHtml(t)}</span>`).join('');
-
-  const desc = item.descriptionLong || item.desc || '';
-  const theory = item.theory || '';
-  const repoUrl = item.url && item.type === 'link' ? safeUrl(item.url) : '';
-
-  wrap.innerHTML = `
-    <button class="detail-back" onclick="backToGrid()">← Torna ai Progetti</button>
-    <h1 class="detail-title">${escapeHtml(item.title)}</h1>
-    ${item.subtitle ? `<p class="detail-sub">${escapeHtml(item.subtitle)}</p>` : ''}
-    <div class="detail-tags">${tags}</div>
-    ${mediaHtml}
-    <section class="detail-section">
-      <h3>Descrizione Progetto</h3>
-      <p>${escapeHtml(desc)}</p>
-    </section>
-    ${theory ? `<section class="detail-section">
-      <h3>Nozioni di teoria e ricerca</h3>
-      <p>${escapeHtml(theory)}</p>
-    </section>` : ''}
-    <div class="card-actions">
-      ${repoUrl ? `<a href="${escapeHtml(repoUrl)}" target="_blank" rel="noopener noreferrer"
-                      class="btn-card-action primary">Vedi su GitHub ↗</a>` : ''}
-      <button class="btn-card-action secondary" onclick="backToGrid()">← Torna indietro</button>
-    </div>
-  `;
-  window.scrollTo(0, 0);
-}
-
-function openArticle(item) {
-  hideAll();
-  document.getElementById('article-view').classList.remove('hidden');
-
-  const wrap = document.getElementById('articleContent');
-  const imgUrl = safeUrl(item.mediaUrl || '');
-  const tags = (item.tags || []).filter(t => typeof t === 'string')
-    .map(t => `<span class="badge-tag">${escapeHtml(t)}</span>`).join('');
-
-  wrap.innerHTML = `
-    <button class="article-back" onclick="backToGrid()">← Torna alla Home</button>
-    <h1 class="article-title">${escapeHtml(item.title)}</h1>
-    ${item.subtitle ? `<p style="color:#64748b;margin-bottom:1.5rem">${escapeHtml(item.subtitle)}</p>` : ''}
-    <div class="article-tags">${tags}</div>
-    <div class="article-layout">
-      ${imgUrl ? `<div class="article-img">
-        <img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(item.title)}" loading="lazy">
-      </div>` : ''}
-      <div class="article-body">${escapeHtml(item.descriptionLong || item.desc || '')}</div>
-    </div>
-  `;
-  window.scrollTo(0, 0);
-}
-
-/* ============================================================
-   CARICAMENTO / RENDER CARD
-   ============================================================ */
-async function loadData() {
-  try {
-    const res = await fetch(`${FILE_PATH}?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const json = await res.json();
-    if (!Array.isArray(json)) throw new Error('Formato JSON non valido');
-    portfolioData = json.filter(item =>
-      item && isSafeId(item.id) && typeof item.title === 'string'
-    );
-    renderCards();
+    await gh(`/contents/${FILE}`, { method: 'PUT', body: JSON.stringify({
+      message, branch: 'main', sha: file.sha, content: encode64(JSON.stringify(next, null, 2) + '\n') }) });
   } catch (e) {
-    console.warn('Load data:', e.message);
+    if (e.status === 409 && retry) return updateFile(change, message, false);
+    throw e;
   }
+  return next;
 }
 
-function renderCards() {
-  const container = document.getElementById('portfolioContainer');
-  container.innerHTML = '';
-  const items = portfolioData.filter(i => i.section === activeSection);
-
-  items.forEach(item => {
-    const card = document.createElement('article');
-    card.className = 'card';
-
-    const delBtn = document.createElement('button');
-    delBtn.className = 'btn-delete-proj';
-    delBtn.textContent = '🗑️';
-    delBtn.addEventListener('click', () => deleteItem(item.id));
-
-    // Media
-    let mediaEl = null;
-    if (item.type === 'video' && item.url) {
-      const embed = extractEmbed(item.url);
-      if (embed) {
-        mediaEl = document.createElement('div');
-        mediaEl.className = 'card-media';
-        const iframe = document.createElement('iframe');
-        iframe.src = embed;
-        iframe.allowFullscreen = true;
-        iframe.loading = 'lazy';
-        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-        mediaEl.appendChild(iframe);
-      }
-    } else if (item.mediaUrl) {
-      const img = safeUrl(item.mediaUrl);
-      if (img) {
-        mediaEl = document.createElement('div');
-        mediaEl.className = 'card-media';
-        const im = document.createElement('img');
-        im.src = img; im.alt = item.title; im.loading = 'lazy';
-        mediaEl.appendChild(im);
-      }
-    }
-
-    // Body
-    const body = document.createElement('div');
-    body.className = 'card-body';
-
-    const tagsEl = document.createElement('div');
-    tagsEl.className = 'card-tags';
-    (item.tags || []).forEach(t => {
-      if (typeof t !== 'string') return;
-      const s = document.createElement('span');
-      s.className = 'badge-tag'; s.textContent = t;
-      tagsEl.appendChild(s);
-    });
-
-    const h3 = document.createElement('h3');
-    h3.className = 'card-title'; h3.textContent = item.title;
-
-    const p = document.createElement('p');
-    p.className = 'card-desc'; p.textContent = item.desc || '';
-
-    const actions = document.createElement('div');
-    actions.className = 'card-actions';
-
-    // Bottone primario
-    if (item.id === 'arm-twin') {
-      const b = document.createElement('button');
-      b.className = 'btn-card-action primary';
-      b.textContent = item.actionText || 'Apri Simulatore ↗';
-      b.addEventListener('click', openArmDetail);
-      actions.appendChild(b);
-    } else if (item.type === 'detail' || item.type === 'article') {
-      const b = document.createElement('button');
-      b.className = 'btn-card-action primary';
-      b.textContent = item.type === 'article' ? 'Leggi Articolo →' : 'Approfondisci Progetto →';
-      b.addEventListener('click', () => openDetail(item.id));
-      actions.appendChild(b);
-    } else if (item.type === 'video' && item.url) {
-      const b = document.createElement('button');
-      b.className = 'btn-card-action primary';
-      b.textContent = item.actionText || 'Guarda Video →';
-      b.addEventListener('click', () => openDetail(item.id));
-      actions.appendChild(b);
-    } else if (item.url) {
-      const url = safeUrl(item.url);
-      if (url) {
-        const a = document.createElement('a');
-        a.className = 'btn-card-action primary';
-        a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = item.actionText || 'Vedi su GitHub ↗';
-        actions.appendChild(a);
-      }
-    }
-
-    // Bottone secondario "Approfondisci" per i progetti con link esterno
-    if (item.type === 'link' && item.descriptionLong) {
-      const b = document.createElement('button');
-      b.className = 'btn-card-action secondary';
-      b.textContent = 'Approfondisci →';
-      b.addEventListener('click', () => openDetail(item.id));
-      actions.appendChild(b);
-    }
-
-    body.append(tagsEl, h3, p, actions);
-    card.append(delBtn);
-    if (mediaEl) card.append(mediaEl);
-    card.append(body);
-    container.appendChild(card);
-  });
+async function readJson() {
+  const res = await fetch(FILE, { cache: 'no-cache' });   // riscarica solo se il file è cambiato
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  if (!Array.isArray(data)) throw new Error('Formato non valido');
+  return data;
 }
 
-/* ============================================================
-   DIGITAL TWIN — rAF + debounce
-   ============================================================ */
-let curBase = 90, curElbow = 45, curWrist = 0, curGrip = 10;
-let armRaf = null;
-
-function applyArm() {
-  document.getElementById('lblBase').textContent  = curBase + '°';
-  document.getElementById('lblElbow').textContent = curElbow + '°';
-  document.getElementById('lblWrist').textContent = curWrist + '°';
-  document.getElementById('lblGrip').textContent  = curGrip + '°';
-
-  document.getElementById('svgBase').setAttribute('transform', `translate(180,310) rotate(${curBase - 135})`);
-  document.getElementById('svgElbow').setAttribute('transform', `translate(0,-110) rotate(${curElbow})`);
-  document.getElementById('svgWrist').setAttribute('transform', `translate(0,-95) rotate(${curWrist})`);
-  document.getElementById('svgPhalL').setAttribute('transform', `rotate(${-curGrip},-12,-34)`);
-  document.getElementById('svgPhalR').setAttribute('transform', `rotate(${curGrip},12,-34)`);
-
-  document.getElementById('cmdOutput').textContent =
-    `base.write(${curBase}); elbow.write(${curElbow}); wrist.write(${curWrist + 90}); grip.write(${curGrip});`;
+/* ---------- Area autore ---------- */
+function setToken(value) {
+  token = value;
+  clearTimeout(tokenTimer);
+  if (value) tokenTimer = setTimeout(() => setToken(null), SESSION_MS);
+  $('adminBar').hidden = !value;
+  render();
 }
 
-function scheduleArm() {
-  if (armRaf) return;
-  armRaf = requestAnimationFrame(() => { armRaf = null; applyArm(); });
+function openLogin() {
+  if (window.top !== window.self) return;     // niente login se la pagina è dentro un iframe altrui
+  if (token) return alert('Sei già autenticato come autore.');
+  if (!$('loginDialog').open) $('loginDialog').showModal();
 }
 
-document.querySelectorAll('.arm-slider').forEach(slider => {
-  slider.addEventListener('input', e => {
-    const v = parseInt(e.target.value, 10);
-    if (Number.isNaN(v)) return;
-    switch (e.target.dataset.part) {
-      case 'base': curBase = v; break;
-      case 'elbow': curElbow = v; break;
-      case 'wrist': curWrist = v; break;
-      case 'grip': curGrip = v; break;
-    }
-    scheduleArm();
-  });
-});
-
-/* ============================================================
-   ADMIN — Ctrl+Alt+A
-   ============================================================ */
-function checkAdmin() {
-  const t = getToken();
-  document.body.classList.toggle('is-admin', !!t);
-  document.getElementById('adminBar').classList.toggle('active', !!t);
-}
-
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.altKey && e.code === 'KeyA') {
+function initAdmin() {
+  $('loginForm').addEventListener('submit', async e => {
     e.preventDefault();
-    if (!getToken()) {
-      const pass = prompt('Area Riservata Autore. Inserisci il tuo GitHub PAT:');
-      if (pass && /^ghp_[A-Za-z0-9]{20,}$/.test(pass.trim())) {
-        setToken(pass.trim());
-        checkAdmin();
-        alert('Modalità autore attiva per questa sessione.');
-      } else if (pass) {
-        alert('Token non valido (deve iniziare con ghp_).');
-      }
-    }
+    const value = $('tokenInput').value.trim();
+    if (!/^(github_pat_\w{20,}|ghp_[A-Za-z0-9]{20,})$/.test(value)) return alert('Formato del token non valido.');
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      token = value;
+      const repo = await gh('');
+      if (!repo.permissions?.push) throw new Error('Questo token non può scrivere nel repository');
+      $('tokenInput').value = '';
+      $('loginDialog').close();
+      setToken(value);
+    } catch (err) { token = null; alert(err.message); }
+    finally { btn.disabled = false; }
+  });
+  $('logoutBtn').addEventListener('click', () => setToken(null));
+  $('newBtn').addEventListener('click', () => $('editor').showModal());
+  document.querySelectorAll('[data-close]').forEach(b =>
+    b.addEventListener('click', () => b.closest('dialog').close()));
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && (e.altKey || e.shiftKey) && e.code === 'KeyA') { e.preventDefault(); openLogin(); }
+  });
+}
+
+const REPO = 'nicolopristera2-boop.github.io';
+const FILE = 'portfolio_items.json';
+const SECTIONS = {
+  tech:  ['Tech & Embedded', 'Firmware, Prototipazione, Microcontrollori e Dispositivi IoT'],
+  video: ['Cinema & Filmmaking', 'Regia, Direzione della Fotografia e Color Grading']
+};
+
+let items = [], section = 'tech', activeTag = '', loaded = false;
+
+function prepare(data) {
+  return data.filter(i => i && isSafeId(i.id) && typeof i.title === 'string').map(i => {
+    const tags = Array.isArray(i.tags) ? i.tags.filter(t => typeof t === 'string') : [];
+    return { ...i, tags, haystack: normalize([i.title, str(i.subtitle), str(i.desc), ...tags].join(' ')) };
+  });
+}
+
+const tagList = tags => el('div', { class: 'tags' }, ...tags.map(t => el('span', { class: 'tag', text: t })));
+
+function card(item) {
+  const detail = '#/p/' + item.id;
+  const url = item.type === 'link' && item.id !== 'arm-twin' ? safeUrl(item.url) : '';
+  const label = item.section === 'video' ? 'Approfondisci'
+              : item.type === 'article' ? 'Leggi Articolo' : 'Approfondisci Progetto';
+  return el('article', { class: 'card' },
+    token && el('button', { class: 'del', type: 'button', text: 'Elimina', onclick: () => remove(item) }),
+    tagList(item.tags),
+    el('h2', { text: item.title }),
+    el('p', { text: str(item.desc) }),
+    url ? el('a', { class: 'main-btn', href: url, target: '_blank', rel: 'noopener noreferrer', text: str(item.actionText) || 'Vedi su GitHub' })
+        : el('a', { class: 'main-btn', href: detail, text: label }),
+    url && item.descriptionLong && el('a', { class: 'more', href: detail, text: 'Approfondisci →' }));
+}
+
+function renderGrid() {
+  const query = normalize($('search').value.trim());
+  const shown = items.filter(i => i.section === section &&
+    (!activeTag || i.tags.includes(activeTag)) && i.haystack.includes(query));
+  $('grid').replaceChildren(...(shown.length ? shown.map(card)
+    : [el('p', { class: 'empty', text: loaded ? 'Nessun progetto trovato.' : 'Caricamento…' })]));
+}
+
+function renderList() {
+  const [title, sub] = SECTIONS[section];
+  $('bannerTitle').textContent = section === 'tech' ? 'Tech & Embedded' : title;
+  $('bannerSub').textContent = sub;
+  for (const [id, s] of [['tabTech', 'tech'], ['tabVideo', 'video']])
+    s === section ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
+  const tags = [...new Set(items.filter(i => i.section === section).flatMap(i => i.tags))];
+  $('chips').replaceChildren(...tags.map(t => el('button', {
+    class: 'tag', type: 'button', text: t, 'aria-pressed': String(t === activeTag),
+    onclick: () => { activeTag = activeTag === t ? '' : t; renderList(); } })));
+  renderGrid();
+}
+
+function twin() {
+  const root = $('twinTemplate').content.firstElementChild.cloneNode(true);
+  const part = name => root.querySelector(`[data-svg="${name}"]`);
+  const state = {};
+  let frame = 0;
+  const sliders = root.querySelectorAll('input');
+  function draw() {
+    frame = 0;
+    const { base, elbow, wrist, grip } = state;
+    part('base').setAttribute('transform', `translate(180,310) rotate(${base - 135})`);
+    part('elbow').setAttribute('transform', `translate(0,-110) rotate(${elbow})`);
+    part('wrist').setAttribute('transform', `translate(0,-95) rotate(${wrist})`);
+    part('left').setAttribute('transform', `rotate(${-grip},-12,-34)`);
+    part('right').setAttribute('transform', `rotate(${grip},12,-34)`);
+    for (const k in state) root.querySelector(`[data-out="${k}"]`).textContent = state[k] + '°';
+    root.querySelector('[data-serial]').textContent =
+      `base.write(${base}); elbow.write(${elbow}); wrist.write(${wrist + 90}); grip.write(${grip});`;
   }
-}, true);
+  sliders.forEach(s => {
+    state[s.dataset.part] = Number(s.value);
+    s.addEventListener('input', () => { state[s.dataset.part] = Number(s.value); frame ||= requestAnimationFrame(draw); });
+  });
+  draw();
+  return root;
+}
 
-document.getElementById('logoutBtn').addEventListener('click', () => {
-  sessionStorage.removeItem(TOKEN_KEY);
-  checkAdmin();
-  alert('Disconnesso.');
-});
+function renderDetail(item) {
+  const video = item.type === 'video' ? parseVideo(item.url) || parseVideo(item.mediaUrl) : null;
+  const image = safeUrl(item.mediaUrl);
+  const media = item.id === 'arm-twin' ? twin()
+              : video ? videoFrame(video, item.title)
+              : image ? imageFrame(image, item.title) : null;
+  const repo = item.type === 'link' ? safeUrl(item.url) : '';
+  $('detail').className = 'wrap' + (item.section === 'video' ? ' video' : '');
+  $('detail').replaceChildren(...[
+    el('a', { class: 'back', href: '#/' + (item.section === 'video' ? 'video' : 'tech'), text: '← Torna alla Home' }),
+    el('h1', { class: 'page-title', text: item.title }),
+    item.subtitle && el('p', { class: 'sub', text: str(item.subtitle) }),
+    tagList(item.tags),
+    el('div', { class: media ? 'split' : 'split solo' }, media,
+      el('section', { class: 'prose' }, el('h2', { text: 'Descrizione Progetto' }), ': ' + (str(item.descriptionLong) || str(item.desc)))),
+    item.theory && el('section', { class: 'prose theory' },
+      el('h2', { text: 'Nozioni di teoria e ricerca / spiegazione del progetto' }), ': ' + str(item.theory)),
+    repo && el('a', { class: 'main-btn', href: repo, target: '_blank', rel: 'noopener noreferrer', text: 'Vedi su GitHub ↗' })
+  ].filter(Boolean));
+}
 
-/* ============================================================
-   GITHUB API — helper
-   ============================================================ */
-async function fetchFileData(token) {
-  const res = await fetch(
-    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}?ref=main`,
-    { headers: { Authorization: `token ${token}`, Accept: 'application/vnd.github+json' } }
-  );
-  if (res.status === 401 || res.status === 403) throw new Error('Token non autorizzato o scaduto');
-  if (!res.ok) throw new Error('Impossibile leggere il file (' + res.status + ')');
-  const fileData = await res.json();
-  return {
-    sha: fileData.sha,
-    items: JSON.parse(b64Decode(fileData.content.replace(/\n/g, '')))
+/* Navigazione con indirizzi (#/tech, #/p/id): funziona il tasto Indietro e i link si possono condividere */
+let lastView = '';
+function render() {
+  const [, route = '', id = ''] = location.hash.split('/');
+  const item = route === 'p' ? items.find(i => i.id === id) : null;
+  const view = item ? 'detail' : (route === 'tech' || route === 'video' || route === 'p') ? 'list' : 'portal';
+
+  if (view === 'list') {
+    const next = route === 'video' ? 'video' : 'tech';
+    if (next !== section) { section = next; activeTag = ''; $('search').value = ''; }
+    $('list').className = section === 'video' ? 'video' : '';
+    renderList();
+  }
+  $('portal').hidden = view !== 'portal';
+  $('list').hidden = view !== 'list';
+  $('detail').hidden = view !== 'detail';
+  if (view === 'detail') { section = item.section === 'video' ? 'video' : 'tech'; renderDetail(item); }
+  else $('detail').replaceChildren();          // ferma eventuali video aperti
+  if (lastView !== location.hash) window.scrollTo(0, 0);
+  lastView = location.hash;
+}
+
+async function remove(item) {
+  if (!token || !confirm(`Eliminare definitivamente "${item.title}"?`)) return;
+  try {
+    const next = await updateFile(list => {
+      const out = list.filter(i => String(i.id) !== item.id);
+      if (out.length === list.length) throw new Error('Elemento non trovato');
+      return out;
+    }, 'Eliminato ID: ' + item.id);
+    items = prepare(next); render();
+  } catch (e) { alert('Errore: ' + e.message); }
+}
+
+$('editorForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!token) return alert('Sessione scaduta: accedi di nuovo.');
+  const f = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, v.trim()]));
+  if (!f.title) return alert('Inserisci il titolo.');
+  const url = safeUrl(f.url), mediaUrl = safeUrl(f.mediaUrl);
+  if ((f.url && !url) || (f.mediaUrl && !mediaUrl)) return alert('Gli indirizzi devono iniziare con https://');
+  if (f.type === 'video' && !parseVideo(url)) return alert('Inserisci un link YouTube o Vimeo valido.');
+  if (f.type === 'link' && !url) return alert('Inserisci il link.');
+  const entry = {
+    id: 'proj-' + Date.now(), section: f.section, title: f.title,
+    subtitle: f.subtitle || undefined,
+    tags: f.tags.split(',').map(t => t.trim()).filter(Boolean).slice(0, 12),
+    desc: f.desc, descriptionLong: f.descriptionLong || undefined, theory: f.theory || undefined,
+    type: f.type, url: (f.type === 'link' || f.type === 'video') ? url : undefined,
+    mediaUrl: mediaUrl || undefined
   };
-}
-
-async function writeFileData(token, items, sha, message) {
-  const res = await fetch(
-    `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FILE_PATH}`,
-    {
-      method: 'PUT',
-      headers: { Authorization: `token ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        message,
-        content: b64Encode(JSON.stringify(items, null, 2)),
-        sha
-      })
-    }
-  );
-  if (!res.ok) throw new Error('Errore nel salvataggio (' + res.status + ')');
-}
-
-/* ============================================================
-   MODAL — Aggiungi progetto
-   ============================================================ */
-const modal = document.getElementById('projModal');
-document.getElementById('openAddModalBtn').addEventListener('click', () => modal.classList.add('show'));
-document.getElementById('mCancel').addEventListener('click', () => modal.classList.remove('show'));
-
-document.getElementById('mSave').addEventListener('click', async () => {
-  const token = getToken();
-  if (!token) return;
-
-  const title = document.getElementById('mTitle').value.trim();
-  if (!title) return alert('Inserisci il titolo.');
-
-  const section      = document.getElementById('mSec').value;
-  const subtitle     = document.getElementById('mSubtitle').value.trim();
-  const tags         = document.getElementById('mTags').value.split(',')
-                          .map(t => t.trim()).filter(Boolean).slice(0, 12);
-  const desc         = document.getElementById('mDesc').value.trim();
-  const descriptionLong = document.getElementById('mDescriptionLong').value.trim();
-  const theory       = document.getElementById('mTheory').value.trim();
-  const type         = document.getElementById('mType').value;
-  const url          = safeUrl(document.getElementById('mUrl').value.trim());
-  const mediaUrl     = safeUrl(document.getElementById('mMediaUrl').value.trim());
-
+  const btn = e.submitter; btn.disabled = true;
   try {
-    const { sha, items } = await fetchFileData(token);
-
-    const newItem = {
-      id: 'proj-' + Date.now(),
-      section, title,
-      subtitle: subtitle || undefined,
-      tags,
-      desc,
-      descriptionLong: descriptionLong || undefined,
-      theory: theory || undefined,
-      type,
-      url: (type === 'link' || type === 'video') ? url : undefined,
-      mediaUrl: mediaUrl || undefined,
-      actionText: type === 'video' ? 'Guarda Video →'
-                : type === 'link' ? 'Vedi su GitHub ↗'
-                : undefined
-    };
-
-    items.unshift(newItem);
-    await writeFileData(token, items, sha, `Aggiunto: ${title}`);
-
-    portfolioData = items;
-    renderCards();
-    modal.classList.remove('show');
-    ['mTitle','mSubtitle','mTags','mDesc','mDescriptionLong','mTheory','mUrl','mMediaUrl']
-      .forEach(id => document.getElementById(id).value = '');
-    alert('Progetto pubblicato!');
-  } catch (err) {
-    alert('Errore: ' + err.message);
-  }
+    items = prepare(await updateFile(list => [entry, ...list], 'Aggiunto: ' + entry.title));
+    e.target.reset(); $('editor').close(); render(); alert('Progetto pubblicato!');
+  } catch (err) { alert('Errore: ' + err.message); }
+  finally { btn.disabled = false; }
 });
 
-/* ============================================================
-   DELETE
-   ============================================================ */
-async function deleteItem(id) {
-  const token = getToken();
-  if (!token || !isSafeId(id)) return;
-  if (!confirm('Eliminare definitivamente questo elemento?')) return;
+$('search').addEventListener('input', renderGrid);
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#admin') { history.replaceState(null, '', location.pathname); openLogin(); }
+  render();
+});
 
-  try {
-    const { sha, items } = await fetchFileData(token);
-    const filtered = items.filter(i => String(i.id) !== String(id));
-    if (filtered.length === items.length) return alert('Elemento non trovato.');
-
-    await writeFileData(token, filtered, sha, `Eliminato ID: ${id}`);
-    portfolioData = filtered;
-    renderCards();
-    alert('Rimosso con successo!');
-  } catch (err) {
-    alert('Errore: ' + err.message);
-  }
-}
-
-/* ============================================================
-   INIT
-   ============================================================ */
-checkAdmin();
-loadData();
+initAdmin();
+if (location.hash === '#admin') { history.replaceState(null, '', location.pathname); openLogin(); }
+render();
+readJson()
+  .then(data => { items = prepare(data); })
+  .catch(e => console.warn('Caricamento dati:', e.message))
+  .finally(() => { loaded = true; render(); });
 </script>
 </body>
 </html>
