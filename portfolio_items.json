@@ -47,8 +47,21 @@
     "descriptionLong": "foto raccolte durante una giornta a Milano, scattate con una fotocamera Lumix G80 e un'obbiettivo con messa a fuoco manuale della Meike 25 mm f/1.8 fisso, poi post prodotte su LightCraft.",
     "type": "Foto",
     "gallery": [
-    { "src": "foto/nome-serie/01.jpg", "caption": "Didascalia della prima foto" },
-    { "src": "foto/nome-serie/02.jpg", "caption": "Didascalia della seconda" }
+    { "src": "Foto/FotoMilano/P1.jpg", "caption": "Didascalia della prima foto" },
+    { "src": "Foto/FotoMilano/P2.jpg", "caption": "Didascalia della seconda" },
+    { "src": "Foto/FotoMilano/P3.jpg", "caption": "Didascalia della terza" },
+    { "src": "Foto/FotoMilano/P4.jpg", "caption": "Didascalia della quarta" },
+    { "src": "Foto/FotoMilano/P5.jpg", "caption": "Didascalia della quinta" },
+    { "src": "Foto/FotoMilano/P6.jpg", "caption": "Didascalia della sesta" },
+    { "src": "Foto/FotoMilano/P7.jpg", "caption": "Didascalia della settima" },
+    { "src": "Foto/FotoMilano/P8.jpg", "caption": "Didascalia dell'ottava" },
+    { "src": "Foto/FotoMilano/P9.jpg", "caption": "Didascalia della nona" },
+    { "src": "Foto/FotoMilano/P10.jpg", "caption": "Didascalia della decima" },
+    { "src": "Foto/FotoMilano/P11.jpg", "caption": "Didascalia dell'undicesima" },
+    { "src": "Foto/FotoMilano/P12.jpg", "caption": "Didascalia della dodicesima" },
+    { "src": "Foto/FotoMilano/P13.jpg", "caption": "Didascalia della tredicesima" },
+    { "src": "Foto/FotoMilano/P14.jpg", "caption": "Didascalia della quattordicesima" },
+    { "src": "Foto/FotoMilano/P15.jpg", "caption": "Didascalia della quindicesima" }
     ]
   }
 ]
