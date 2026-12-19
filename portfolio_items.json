@@ -22,7 +22,7 @@
     "id": "OpenScan3D",
     "section": "tech",
     "title": "OpenScan3D",
-    "tags": ["3D Scanning", "Open Source", "iPad"],
+    "tags": ["3D Scanning", "Open Source", "iPad", "swift"],
     "desc": "Progetto open source per la scansione 3D di oggetti e ambienti.",
     "type": "link",
     "url": "https://github.com/nicolopristera2-boop/OpenScan3D",
