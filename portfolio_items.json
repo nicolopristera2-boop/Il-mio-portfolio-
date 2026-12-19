@@ -19,6 +19,16 @@
     "actionText": "Vedi su GitHub"
   },
   {
+    "id": "OpenScan3D",
+    "section": "tech",
+    "title": "OpenScan3D",
+    "tags": ["3D Scanning", "Open Source", "iPad"],
+    "desc": "Progetto open source per la scansione 3D di oggetti e ambienti.",
+    "type": "link",
+    "url": "https://github.com/nicolopristera2-boop/OpenScan3D",
+    "actionText": "Vedi su GitHub"
+  },
+  {
     "id": "short-film-grading",
     "section": "video",
     "title": "Color Grading & Lighting Reel",
