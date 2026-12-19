@@ -29,13 +29,26 @@
     "actionText": "Vedi su GitHub"
   },
   {
-    "id": "short-film-grading",
+    "id": "Slovenčina Studio",
+    "section": "tech",
+    "title": "🇸🇰 Slovenčina Studio 🇮🇹",
+    "tags": ["slovak, language", "learning", "app, html5"],
+    "desc": "Appliazione per l'apprendimento della lingua slovacca.",
+    "type": "link",
+    "url": "https://nicolopristera2-boop.github.io/SlovakLearner/",
+    "actionText": "Visita il sito"
+  },
+  {
+    "id": "Foto1",
     "section": "video",
-    "title": "Color Grading & Lighting Reel",
-    "tags": ["DaVinci Resolve", "Panasonic Lumix", "Short Film"],
-    "desc": "Studio sulla gestione del contrasto, profili logaritmici e color design in post-produzione.",
-    "type": "video",
-    "mediaUrl": "https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ",
-    "actionText": "Guarda Video"
+    "title": "Foto di una giornata a Milano",
+    "tags": ["Lightroom", "Panasonic Lumix", "fotografia, Milano, street photography"],
+    "desc": "Una raccolta di foto scattate durante una giornata a Milano.",
+    "descriptionLong": "foto raccolte durante una giornta a Milano, scattate con una fotocamera Lumix G80 e un'obbiettivo con messa a fuoco manuale della Meike 25 mm f/1.8 fisso, poi post prodotte su LightCraft.",
+    "type": "Foto",
+    "gallery": [
+    { "src": "foto/nome-serie/01.jpg", "caption": "Didascalia della prima foto" },
+    { "src": "foto/nome-serie/02.jpg", "caption": "Didascalia della seconda" }
+    ],
   }
 ]

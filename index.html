@@ -10,6 +10,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Squada+One&family=Syne:wght@800&display=swap" rel="stylesheet">
 <style>
+.gallery{border:1px solid var(--border);border-radius:16px;overflow:hidden;background:#000}
+.gstage{position:relative;aspect-ratio:3/2;background:#000}
+.gstage img{width:100%;height:100%;object-fit:contain}
+.garrow{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(9,13,20,.7);color:#fff;font-size:1.6rem;line-height:1}
+.garrow:hover{background:var(--accent);color:#090d14}
+.garrow.prev{left:10px}.garrow.next{right:10px}
+.gmeta{display:flex;justify-content:space-between;gap:1rem;padding:.9rem 1.1rem;background:var(--card)}
+.gcap{font-size:.93rem}
+.gcount{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.split.solo:has(.gallery){max-width:960px}
+.cover{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px}
 :root{--bg:#090d14;--card:#101623;--border:rgba(255,255,255,.09);--text:#f8fafc;--muted:#94a3b8;--accent:#06b6d4}
 .video{--accent:#ff750f}
 #portal{display:flex;min-height:100vh;min-height:100svh}
@@ -446,21 +457,60 @@ function twin() {
   draw();
   return root;
 }
+function gallery(photos, title) {
+  const list = photos
+    .map(p => ({ src: safeUrl(str(p && p.src)), caption: str(p && p.caption) }))
+    .filter(p => p.src);
+  if (!list.length) return null;
+  let i = 0;
+  const img = el('img', { alt: '', decoding: 'async' });
+  const cap = el('p', { class: 'gcap' });
+  const count = el('span', { class: 'gcount' });
+  const show = n => {
+    i = (n + list.length) % list.length;
+    img.src = list[i].src;
+    img.alt = list[i].caption || title;
+    cap.textContent = list[i].caption;
+    count.textContent = `${i + 1} / ${list.length}`;
+    new Image().src = list[(i + 1) % list.length].src; // precarica la successiva
+  };
+  const arrow = (cls, label, txt, step) => el('button', {
+    class: 'garrow ' + cls, type: 'button', 'aria-label': label, text: txt, onclick: () => show(i + step) });
+  const box = el('div', { class: 'gallery', tabindex: '0' },
+    el('div', { class: 'gstage' }, img, arrow('prev', 'Foto precedente', '‹', -1), arrow('next', 'Foto successiva', '›', 1)),
+    el('div', { class: 'gmeta' }, cap, count));
+  box.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') show(i - 1);
+    if (e.key === 'ArrowRight') show(i + 1);
+  });
+  let x0 = null; // swipe su telefono
+  box.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(i + (dx < 0 ? 1 : -1));
+    x0 = null;
+  });
+  show(0);
+  return box;
+}
 
 function renderDetail(item) {
   const video = item.type === 'video' ? parseVideo(item.url) || parseVideo(item.mediaUrl) : null;
   const image = safeUrl(item.mediaUrl);
-  const media = item.id === 'arm-twin' ? twin()
-              : video ? videoFrame(video, item.title)
-              : image ? imageFrame(image, item.title) : null;
-  const repo = item.type === 'link' ? safeUrl(item.url) : '';
+ const pics = Array.isArray(item.gallery) ? gallery(item.gallery, item.title) : null;
+ const media = item.id === 'arm-twin' ? twin()
+  : pics ? pics
+  : video ? videoFrame(video, item.title)
+  : image ? imageFrame(image, item.title) : null;
+ const repo = item.type === 'link' ? safeUrl(item.url) : '';
   $('detail').className = 'wrap' + (item.section === 'video' ? ' video' : '');
   $('detail').replaceChildren(...[
     el('a', { class: 'back', href: '#/' + (item.section === 'video' ? 'video' : 'tech'), text: '← Torna alla Home' }),
     el('h1', { class: 'page-title', text: item.title }),
     item.subtitle && el('p', { class: 'sub', text: str(item.subtitle) }),
     tagList(item.tags),
-    el('div', { class: media ? 'split' : 'split solo' }, media,
+     el('div', { class: media && !pics ? 'split' : 'split solo' }, media,
       el('section', { class: 'prose' }, el('h2', { text: 'Descrizione Progetto' }), ': ' + (str(item.descriptionLong) || str(item.desc)))),
     item.theory && el('section', { class: 'prose theory' },
       el('h2', { text: 'Nozioni di teoria e ricerca / spiegazione del progetto' }), ': ' + str(item.theory)),
