@@ -49,6 +49,6 @@
     "gallery": [
     { "src": "foto/nome-serie/01.jpg", "caption": "Didascalia della prima foto" },
     { "src": "foto/nome-serie/02.jpg", "caption": "Didascalia della seconda" }
-    ],
+    ]
   }
 ]
